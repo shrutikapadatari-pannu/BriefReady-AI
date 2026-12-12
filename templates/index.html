@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BriefReady | AI Project Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ==================== STAGE 1: INTRO / HOME SCREEN ==================== -->
+<section id="homeScreen" class="home-screen">
+    <div class="home-glow"></div>
+    <div class="home-content">
+        <div class="home-badge">TECHSPHERE · SMART REQUIREMENT ENGINE</div>
+
+        <div class="brand-animation">
+            <h1 id="brand" aria-label="BriefReady"></h1>
+            <h2 id="tagline" aria-label="AI Project Intelligence"></h2>
+        </div>
+
+        <p id="homeSubtitle" class="home-subtitle">
+            Transform ambiguous client ideas into structured, development-ready project briefs.
+        </p>
+
+        <div id="homeActions" class="home-actions">
+            <button class="enter-btn" onclick="enterWorkspace()">
+                Enter Workspace <span>→</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== APP SHELL (STAGES 2 & 3) ==================== -->
+<div id="appShell" class="app-shell bg-page-1 hidden">
+
+    <header class="topbar">
+        <div class="brand" onclick="goHome()" style="cursor: pointer;" title="Back to Home Screen">
+            <div class="logo">B</div>
+            <div>
+                <h2>BriefReady</h2>
+                <p>AI PROJECT INTELLIGENCE</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <button id="topbarBackBtn" class="topbar-back-btn hidden" onclick="goBackToInput()">
+                ← Back to 1st Page
+            </button>
+            <span id="pageIndicator" class="page-pill">Step 1 of 2 · Input</span>
+            <div class="status"><span></span> AI Workspace</div>
+        </div>
+    </header>
+
+    <!-- ==================== STAGE 2: 1ST PAGE (MAIN INPUT WORKSPACE) ==================== -->
+    <main id="inputView" class="container view-fade">
+
+        <section class="hero">
+            <div class="tag">SMART REQUIREMENT ANALYSIS</div>
+            <h1>Turn unclear requests into <span>clear project briefs.</span></h1>
+            <p>Analyse project requests, identify missing information and prepare structured briefs before development begins.</p>
+        </section>
+
+        <section class="workspace">
+            <div class="section-heading">
+                <div>
+                    <h2>Project Request</h2>
+                    <p>Paste the client's original project description below.</p>
+                </div>
+                <span class="step">STEP 01</span>
+            </div>
+
+            <textarea id="projectRequest"
+                placeholder="Example: I want to build an online shopping website for my clothing business. Customers should be able to view different clothes and purchase products. The website should look modern and attractive. I want it completed as soon as possible."></textarea>
+
+            <div class="input-footer">
+                <span id="charCount">0 characters</span>
+                <button id="analyseBtn" onclick="analyseProject()">
+                    Analyse Request →
+                </button>
+            </div>
+        </section>
+
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>BriefReady is analysing your project request...</p>
+        </div>
+
+        <div id="errorMessage" class="error hidden"></div>
+
+    </main>
+
+    <!-- ==================== STAGE 3: 2ND PAGE (PROFESSIONAL RESULTS) ==================== -->
+    <main id="resultsView" class="container results-page hidden view-fade">
+
+        <!-- Top Navigation & Action Bar -->
+        <div class="results-topbar">
+            <div class="results-nav-group">
+                <button class="back-btn-prominent" onclick="goBackToInput()">
+                    ← Back
+                </button>
+                <button class="secondary-btn" onclick="startFreshRequest()">
+                    + New Request
+                </button>
+            </div>
+            <div class="results-topbar-actions">
+                <button class="secondary-btn" onclick="copyBrief()">Copy Brief</button>
+                <button class="primary-btn" onclick="downloadReport()">Download Report</button>
+            </div>
+        </div>
+
+        <!-- Executive Report Header -->
+        <section class="report-banner">
+            <div class="report-banner-meta">
+                <span class="tag">INTELLIGENCE REPORT · STEP 02</span>
+                <span class="report-date" id="reportTimestamp"></span>
+            </div>
+            <h1 id="reportProjectTitle">Project Requirement Analysis</h1>
+            <p id="summary" class="report-summary"></p>
+        </section>
+
+        <!-- KPI Metrics Row -->
+        <div class="stats-grid">
+            <div class="stat confirmed-stat">
+                <div class="stat-top">
+                    <span>CONFIRMED</span>
+                    <span class="stat-badge green">Verified</span>
+                </div>
+                <h2 id="confirmedCount">0</h2>
+                <small>Explicitly stated requirements</small>
+            </div>
+            <div class="stat unclear-stat">
+                <div class="stat-top">
+                    <span>UNCLEAR</span>
+                    <span class="stat-badge amber">Needs Clarity</span>
+                </div>
+                <h2 id="unclearCount">0</h2>
+                <small>Ambiguous or subjective terms</small>
+            </div>
+            <div class="stat missing-stat">
+                <div class="stat-top">
+                    <span>MISSING</span>
+                    <span class="stat-badge red">Action Required</span>
+                </div>
+                <h2 id="missingCount">0</h2>
+                <small>Critical gaps before development</small>
+            </div>
+            <div class="stat vague-stat">
+                <div class="stat-top">
+                    <span>VAGUE TERMS</span>
+                    <span class="stat-badge slate">Flagged</span>
+                </div>
+                <h2 id="vagueCount">0</h2>
+                <small>Unmeasurable buzzwords detected</small>
+            </div>
+        </div>
+
+        <!-- Original Client Request Reference -->
+        <section class="result-card source-card">
+            <div class="card-heading">
+                <h3>Original Client Request</h3>
+                <span class="muted-label">Source Input</span>
+            </div>
+            <blockquote id="originalText" class="original-text"></blockquote>
+        </section>
+
+        <!-- 2x2 Requirement Breakdown Grid -->
+        <div class="analysis-grid">
+            <section class="result-card">
+                <div class="card-heading">
+                    <h3>✓ Confirmed Requirements</h3>
+                </div>
+                <div id="confirmedList" class="item-stack"></div>
+            </section>
+
+            <section class="result-card">
+                <div class="card-heading">
+                    <h3>! Unclear Requirements</h3>
+                </div>
+                <div id="unclearList" class="item-stack"></div>
+            </section>
+
+            <section class="result-card">
+                <div class="card-heading">
+                    <h3>＋ Missing Information</h3>
+                </div>
+                <div id="missingList" class="item-stack"></div>
+            </section>
+
+            <section class="result-card">
+                <div class="card-heading">
+                    <h3>◈ Vague Word Detection</h3>
+                </div>
+                <div id="vagueList" class="item-stack"></div>
+            </section>
+        </div>
+
+        <!-- Structured Project Brief Document -->
+        <section class="result-card brief-document-card">
+            <div class="card-heading">
+                <div>
+                    <h3>Generated Project Brief</h3>
+                    <p class="hint">Click inside the document below to refine any section before copying or downloading.</p>
+                </div>
+                <button class="secondary-btn" onclick="copyBrief()">Copy Project Brief</button>
+            </div>
+            <div id="briefOutput" contenteditable="true" class="editable brief-paper"></div>
+        </section>
+
+        <!-- Deliverables & Client Questions Side-by-Side -->
+        <div class="analysis-grid">
+            <section class="result-card">
+                <div class="card-heading">
+                    <h3>Deliverables Checklist</h3>
+                </div>
+                <div id="deliverablesList" class="item-stack"></div>
+            </section>
+
+            <section class="result-card">
+                <div class="card-heading">
+                    <h3>Client Clarification Questions</h3>
+                </div>
+                <div id="questionsList" class="item-stack"></div>
+            </section>
+        </div>
+
+        <!-- Bottom Action Footer -->
+        <div class="bottom-actions">
+            <button class="back-btn-prominent" onclick="goBackToInput()">← Back to 1st Page</button>
+            <div class="bottom-right-btns">
+                <button class="secondary-btn" onclick="copyBrief()">Copy Brief</button>
+                <button class="primary-btn" onclick="downloadReport()">Download Full Report (.txt)</button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <strong>BriefReady</strong> · AI-Powered Project Brief Review Platform
+        <p>AI-generated suggestions require human review. Unconfirmed details are not treated as approved requirements.</p>
+        <p>Techsphere | CSE Project Prototype</p>
+    </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
